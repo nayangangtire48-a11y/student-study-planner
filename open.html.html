@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {
+        font famil: arial, sans serif;
+        background colour: #eef2ff;
+    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Study Planner</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --background: #eef2ff;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at top left, #c7d2fe, transparent 32rem),
+                var(--background);
+        }
+
+        .container {
+            width: min(960px, calc(100% - 32px));
+            margin: 32px auto;
+        }
+
+        .header {
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: clamp(28px, 5vw, 42px);
+        }
+
+        .header p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .card {
+            margin-bottom: 20px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 35px rgba(67, 56, 202, 0.12);
+        }
+
+        .card h2 {
+            margin: 0 0 18px;
+            font-size: 20px;
+        }
+
+        .planner-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        label {
+            display: grid;
+            gap: 8px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            height: 44px;
+            padding: 0 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            color: var(--text);
+            background: var(--surface);
+            font: inherit;
+        }
+
+        input:focus {
+            outline: 3px solid rgba(79, 70, 229, 0.14);
+            border-color: var(--primary);
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        button {
+            min-height: 44px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 9px;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+        }
+
+        .primary-button {
+            color: white;
+            background: var(--primary);
+        }
+
+        .primary-button:hover {
+            background: var(--primary-dark);
+        }
+
+        .secondary-button {
+            border: 1px solid var(--border);
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        .delete-button {
+            min-height: 36px;
+            padding: 0 12px;
+            color: var(--danger);
+            background: #fff1f2;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat {
+            padding: 16px;
+            border-radius: 12px;
+            background: #f8fafc;
+        }
+
+        .stat strong {
+            display: block;
+            margin-top: 5px;
+            font-size: 24px;
+        }
+
+        .subject-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .subject-table th,
+        .subject-table td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+        }
+
+        .subject-table th {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .progress {
+            height: 8px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--border);
+        }
+
+        .progress span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--primary), #818cf8);
+        }
+
+        .empty {
+            padding: 24px 12px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 700px) {
+            .container {
+                width: min(100% - 20px, 960px);
+                margin: 20px auto;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .planner-grid,
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .subject-table thead {
+                display: none;
+            }
+
+            .subject-table,
+            .subject-table tbody,
+            .subject-table tr,
+            .subject-table td {
+                display: block;
+                width: 100%;
+            }
+
+            .subject-table tr {
+                margin-bottom: 12px;
+                padding: 8px;
+                border: 1px solid var(--border);
+                border-radius: 10px;
+            }
+
+            .subject-table td {
+                border: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header class="header">
+            <h1>Student Study Planner</h1>
+            <p>Plan your study time and track subject progress.</p>
+        </header>
+
+        <section class="card" aria-labelledby="add-subject-title">
+            <h2 id="add-subject-title">Add a subject</h2>
+            <form id="subject-form">
+                <div class="planner-grid">
+                    <label>
+                        Subject name
+                        <input id="subject-name" type="text" placeholder="e.g. English" required maxlength="40">
+                    </label>
+                    <label>
+                        Marks obtained
+                        <input id="subject-marks" type="number" placeholder="25" required min="0" max="100">
+                    </label>
+                    <label>
+                        Hours planned
+                        <input id="subject-hours" type="number" placeholder="2" required min="0.25" max="50" step="0.25">
+                    </label>
+                </div>
+                <div class="actions">
+                    <button class="primary-button" type="submit">Add subject</button>
+                    <button class="secondary-button" type="button" id="reset-button">Reset all</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card" aria-labelledby="progress-title">
+            <h2 id="progress-title">Your study plan</h2>
+            <div class="summary">
+                <div class="stat">
+                    Subjects
+                    <strong id="subject-count">0</strong>
+                </div>
+                <div class="stat">
+                    Planned hours
+                    <strong id="total-hours">0h</strong>
+                </div>
+                <div class="stat">
+                    Average marks
+                    <strong id="average-marks">0%</strong>
+                </div>
+            </div>
+
+            <table class="subject-table">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Hours</th>
+                        <th>Progress</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="subject-list"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const defaultSubjects = [
+            { name: "English", marks: 25, hours: 2 },
+            { name: "Marathi", marks: 25, hours: 2 },
+            { name: "Mathematics", marks: 64, hours: 4 },
+            { name: "Physics", marks: 70, hours: 4 }
+        ];
+
+        const form = document.getElementById("subject-form");
+        const nameInput = document.getElementById("subject-name");
+        const marksInput = document.getElementById("subject-marks");
+        const hoursInput = document.getElementById("subject-hours");
+        const subjectList = document.getElementById("subject-list");
+
+        let subjects = loadSubjects();
+
+        function loadSubjects() {
+            try {
+                const saved = JSON.parse(localStorage.getItem("studyPlannerSubjects"));
+                return Array.isArray(saved) ? saved : defaultSubjects;
+            } catch {
+                return defaultSubjects;
+            }
+        }
+
+        function saveSubjects() {
+            localStorage.setItem("studyPlannerSubjects", JSON.stringify(subjects));
+        }
+
+        function escapeHtml(value) {
+            const element = document.createElement("span");
+            element.textContent = value;
+            return element.innerHTML;
+        }
+
+        function formatHours(value) {
+            return Number.isInteger(value) ? `${value}h` : `${value.toFixed(2).replace(/0$/, "")}h`;
+        }
+
+        function render() {
+            subjectList.innerHTML = "";
+
+            if (subjects.length === 0) {
+                subjectList.innerHTML = '<tr><td class="empty" colspan="5">No subjects added yet.</td></tr>';
+            } else {
+                subjects.forEach((subject, index) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td><strong>${escapeHtml(subject.name)}</strong></td>
+                        <td>${subject.marks}%</td>
+                        <td>${formatHours(subject.hours)}</td>
+                        <td>
+                            <div class="progress" aria-label="${subject.marks}% marks">
+                                <span style="width: ${Math.min(subject.marks, 100)}%"></span>
+                            </div>
+                        </td>
+                        <td>
+                            <button class="delete-button" type="button" data-index="${index}" aria-label="Remove ${escapeHtml(subject.name)}">
+                                Remove
+                            </button>
+                        </td>
+                    `;
+                    subjectList.appendChild(row);
+                });
+            }
+
+            const totalHours = subjects.reduce((sum, subject) => sum + subject.hours, 0);
+            const averageMarks = subjects.length
+                ? subjects.reduce((sum, subject) => sum + subject.marks, 0) / subjects.length
+                : 0;
+
+            document.getElementById("subject-count").textContent = subjects.length;
+            document.getElementById("total-hours").textContent = formatHours(totalHours);
+            document.getElementById("average-marks").textContent = `${averageMarks.toFixed(1)}%`;
+            saveSubjects();
+        }
+
+        form.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const name = nameInput.value.trim();
+            const marks = Number(marksInput.value);
+            const hours = Number(hoursInput.value);
+
+            if (!name || !Number.isFinite(marks) || !Number.isFinite(hours)) {
+                return;
+            }
+
+            subjects.push({ name, marks, hours });
+            form.reset();
+            nameInput.focus();
+            render();
+        });
+
+        subjectList.addEventListener("click", (event) => {
+            const button = event.target.closest("[data-index]");
+            if (!button) return;
+
+            subjects.splice(Number(button.dataset.index), 1);
+            render();
+        });
+
+        document.getElementById("reset-button").addEventListener("click", () => {
+            subjects = [];
+            render();
+        });
+
+        render();
+    </script>
+</body>
+</html>
